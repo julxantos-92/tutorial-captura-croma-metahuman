@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tutorial interactivo: captura, croma y MetaHuman</title>
+<title>Tutorial interactivo: captura de movimiento y MetaHuman</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Manrope:wght@400;600;800&display=swap">
 <style>
 /* ======================================================================
@@ -17,26 +17,62 @@
 const VIDEOS = [
   {
     id: "rE4AQGaUPFU",
-    titulo: "Parte 1",
+    titulo: "Parte 1 · Captura sin traje",
     preguntas: [
-      { t: 60,  q: "¿Cómo se ubica la cámara para capturar el movimiento desde video?",
-        op: ["Fija, con el cuerpo completo en cuadro", "En mano, siguiendo al actor", "Muy cerca, mostrando solo el torso"], ok: 0,
-        exp: "El software necesita ver todo el cuerpo desde un punto estable para calcular el esqueleto." },
-      { t: 120, q: "¿Qué pasa si el actor sale del cuadro durante la toma?",
-        op: ["El software lo completa sin errores", "Se pierde el seguimiento de esa parte del movimiento", "Solo cambia la iluminación"], ok: 1,
-        exp: "Lo que la cámara no ve no se puede capturar: esa parte de la animación queda rota o hay que repetir la toma." }
+      { t: 85, q: "Según la introducción, ¿por qué usar captura de movimiento en lugar de animaciones prediseñadas?",
+        op: ["Permite crear interpretaciones propias para el personaje", "Porque es más rápido que descargar animaciones", "Porque no necesita ningún software"], ok: 0,
+        exp: "La captura convierte una actuación real en animación: el movimiento es tuyo y responde a tu historia." },
+      { t: 235, q: "En términos básicos, ¿qué hace la captura de movimiento?",
+        op: ["Genera movimientos al azar para el personaje", "Registra el movimiento de una persona real y lo traslada a un esqueleto digital", "Dibuja la animación cuadro por cuadro"], ok: 1,
+        exp: "La captura mide cómo se mueve el cuerpo y aplica ese movimiento a los huesos de un personaje 3D." },
+      { t: 415, q: "Para montar un flujo de captura sencillo, ¿qué se necesita?",
+        op: ["Un estudio con decenas de cámaras infrarrojas", "Un traje con sensores en todo el cuerpo", "Un montaje de grabación simple, con la persona bien visible"], ok: 2,
+        exp: "El video muestra que se puede empezar con un montaje básico, sin el equipo de un estudio profesional." },
+      { t: 595, q: "¿Qué hace posible capturar el movimiento sin traje especial?",
+        op: ["Un fondo de color diferente", "Herramientas que calculan el movimiento a partir de un video", "Grabar en cámara lenta"], ok: 1,
+        exp: "Las herramientas basadas en video detectan el cuerpo en la grabación y reconstruyen su esqueleto." },
+      { t: 835, q: "Al procesar la captura, ¿qué se obtiene?",
+        op: ["Un video con mejor color", "Un modelo 3D del actor", "Datos de animación que se pueden usar en un personaje"], ok: 2,
+        exp: "El procesamiento convierte la grabación en un archivo de animación listo para usar." },
+      { t: 1095, q: "Con la animación ya procesada, ¿qué hay que hacer para usarla en Unreal Engine?",
+        op: ["Importar el archivo de animación al proyecto", "Volver a grabar dentro de Unreal", "Convertirla en video"], ok: 0,
+        exp: "Los datos de captura se importan al proyecto de Unreal para poder asignarlos a un personaje." },
+      { t: 1395, q: "¿Para qué se usan Live Link y Capture Manager en este flujo?",
+        op: ["Para editar el audio de la escena", "Para conectar y gestionar en Unreal las capturas, como la del rostro", "Para renderizar el video final"], ok: 1,
+        exp: "Son las herramientas de Unreal que reciben y organizan las capturas antes de aplicarlas al personaje." },
+      { t: 1640, q: "¿Cuál es el paso final de este flujo de trabajo?",
+        op: ["Aplicar la animación a un MetaHuman en Unreal", "Volver a grabar con un traje", "Exportar el video a YouTube"], ok: 0,
+        exp: "La animación se aplica al MetaHuman para que el personaje reproduzca la actuación." }
     ]
   },
   {
     id: "Ttkn3v8TkVM",
-    titulo: "Parte 2",
+    titulo: "Parte 2 · Del teléfono al MetaHuman",
     preguntas: [
-      { t: 60,  q: "¿Por qué el fondo verde necesita una iluminación pareja?",
-        op: ["Para que el verde se vea más oscuro", "No importa, el software siempre lo corrige", "Las sombras y manchas impiden un recorte limpio"], ok: 2,
-        exp: "Un verde uniforme se elimina con un solo rango de color; las sombras crean tonos distintos que dejan bordes sucios." },
-      { t: 120, q: "Al vincular la animación al MetaHuman, ¿qué hay que hacer coincidir?",
-        op: ["Los huesos del esqueleto de origen con los del MetaHuman", "El color de la ropa del actor", "La duración del video original"], ok: 0,
-        exp: "El retargeting traslada el movimiento hueso por hueso; si el mapeo no coincide, el personaje se deforma." }
+      { t: 132, q: "¿Qué son los MetaHumans?",
+        op: ["Personajes humanos digitales realistas para Unreal Engine", "Actores que usan trajes de captura", "Un programa para editar video"], ok: 0,
+        exp: "Son personajes 3D realistas, con rostro y esqueleto preparados para recibir animación." },
+      { t: 257, q: "¿Con qué se captura la actuación facial en este flujo?",
+        op: ["Con un traje de marcadores", "Con Live Link desde un teléfono", "Con el fondo de croma"], ok: 1,
+        exp: "Live Link usa la cámara del teléfono para registrar los gestos del rostro y enviarlos a Unreal." },
+      { t: 386, q: "¿Por qué el video dedica una parte al flujo de actuación de voz?",
+        op: ["Porque Unreal no reproduce sonido", "Para reducir el peso del proyecto", "Porque es un diálogo: la voz y el gesto deben ir juntos"], ok: 2,
+        exp: "En una escena de diálogo la interpretación vocal y la facial tienen que coincidir para ser creíbles." },
+      { t: 530, q: "¿Qué herramienta usa el autor para la captura del cuerpo?",
+        op: ["QuickMagic, a partir de video", "Un sistema óptico de laboratorio", "Animación manual cuadro por cuadro"], ok: 0,
+        exp: "El cuerpo se captura desde video con QuickMagic, sin traje ni sensores." },
+      { t: 777, q: "Después de traer la captura a Unreal, ¿cuál es el paso siguiente?",
+        op: ["Grabar el audio", "Cambiar el escenario", "Aplicar la animación al MetaHuman"], ok: 2,
+        exp: "Primero se importa la captura y luego se aplica al MetaHuman para ver la actuación en el personaje." },
+      { t: 886, q: "¿Por qué hay que ajustar la dirección de la mirada?",
+        op: ["Para que los ojos cambien de color", "Porque una mirada que no apunta al interlocutor rompe la ilusión del diálogo", "Porque la captura facial no registra los ojos"], ok: 1,
+        exp: "En un diálogo, hacia dónde mira el personaje comunica atención y emoción; si falla, la escena pierde verdad." },
+      { t: 1102, q: "¿Por qué el autor también pule el cuerpo y el rostro?",
+        op: ["Porque la captura en bruto necesita ajustes para verse natural", "Porque Unreal lo exige para exportar", "Para reducir el peso del archivo"], ok: 0,
+        exp: "La captura es un punto de partida: el pulido corrige detalles que hacen creíble la actuación." },
+      { t: 1223, q: "¿Para qué sirve Take Recorder?",
+        op: ["Para grabar la voz del actor", "Para grabar tomas de la escena dentro de Unreal", "Para descargar MetaHumans"], ok: 1,
+        exp: "Take Recorder registra tomas de lo que pasa en la escena, como en un rodaje, para luego montarlas." }
     ]
   }
 ];
@@ -76,8 +112,8 @@ button:focus-visible{outline:3px solid #2D6CDF;outline-offset:2px}
 </head>
 <body>
 <main>
-<h1>Captura, croma y MetaHuman</h1>
-<p class="sub">Producción Audiovisual (213019) · Mira el video: se detendrá para hacerte preguntas antes de seguir.</p>
+<h1>Captura de movimiento y MetaHuman</h1>
+<p class="sub">Producción Audiovisual (213019) · Mira cada video (en inglés; activa los subtítulos en español si los necesitas). Se detendrá para hacerte preguntas antes de seguir.</p>
 
 <div class="tabs" id="tabs" role="tablist"></div>
 
