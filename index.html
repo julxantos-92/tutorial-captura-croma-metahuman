@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial interactivo: captura, croma y MetaHuman</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Manrope:wght@400;600;800&display=swap">
+<style>
+/* ======================================================================
+   CONFIGURACIÓN: edita solo este bloque
+   - id: el código del video de YouTube (lo que va después de v=)
+   - t: segundo exacto en el que el video se detiene para la pregunta
+   - ok: número de la opción correcta (la primera es 0)
+   ====================================================================== */
+</style>
+<script>
+const VIDEOS = [
+  {
+    id: "rE4AQGaUPFU",
+    titulo: "Parte 1",
+    preguntas: [
+      { t: 60,  q: "¿Cómo se ubica la cámara para capturar el movimiento desde video?",
+        op: ["Fija, con el cuerpo completo en cuadro", "En mano, siguiendo al actor", "Muy cerca, mostrando solo el torso"], ok: 0,
+        exp: "El software necesita ver todo el cuerpo desde un punto estable para calcular el esqueleto." },
+      { t: 120, q: "¿Qué pasa si el actor sale del cuadro durante la toma?",
+        op: ["El software lo completa sin errores", "Se pierde el seguimiento de esa parte del movimiento", "Solo cambia la iluminación"], ok: 1,
+        exp: "Lo que la cámara no ve no se puede capturar: esa parte de la animación queda rota o hay que repetir la toma." }
+    ]
+  },
+  {
+    id: "Ttkn3v8TkVM",
+    titulo: "Parte 2",
+    preguntas: [
+      { t: 60,  q: "¿Por qué el fondo verde necesita una iluminación pareja?",
+        op: ["Para que el verde se vea más oscuro", "No importa, el software siempre lo corrige", "Las sombras y manchas impiden un recorte limpio"], ok: 2,
+        exp: "Un verde uniforme se elimina con un solo rango de color; las sombras crean tonos distintos que dejan bordes sucios." },
+      { t: 120, q: "Al vincular la animación al MetaHuman, ¿qué hay que hacer coincidir?",
+        op: ["Los huesos del esqueleto de origen con los del MetaHuman", "El color de la ropa del actor", "La duración del video original"], ok: 0,
+        exp: "El retargeting traslada el movimiento hueso por hueso; si el mapeo no coincide, el personaje se deforma." }
+    ]
+  }
+];
+</script>
+<style>
+:root{--ink:#2D2927;--body:#4A4643;--muted:#5E5B58;--beige:#E8E0D5;--silver:#C7C7C5;--paper:#FDFCFA;--ok:#2F6B47;--bad:#9A3324}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Manrope,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 64px}
+h1{font:400 clamp(32px,5vw,52px)/1.05 Outfit,Arial,sans-serif;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{font:600 16px Manrope,Arial,sans-serif;padding:12px 20px;min-height:44px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.stage{position:relative;background:#000;aspect-ratio:16/9}
+.stage iframe,#player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.quiz{position:absolute;inset:0;background:rgba(45,41,39,.92);display:none;align-items:center;justify-content:center;padding:20px}
+.quiz.on{display:flex}
+.card{background:var(--paper);max-width:640px;width:100%;padding:28px;max-height:100%;overflow:auto}
+.card small{font-weight:600;color:var(--muted)}
+.card h2{font:600 24px/1.25 Outfit,Arial,sans-serif;margin:6px 0 18px}
+.op{display:block;width:100%;text-align:left;font:16px Manrope,Arial,sans-serif;padding:14px 16px;min-height:44px;margin-bottom:10px;border:2px solid var(--beige);background:var(--beige);color:var(--ink);cursor:pointer}
+.op:hover{border-color:var(--ink)}
+.op.good{border-color:var(--ok);background:#E3EFE7}
+.op.wrong{border-color:var(--bad);background:#F6E3DF}
+.fb{margin:12px 0 16px;font-weight:600}
+.fb.good{color:var(--ok)}.fb.wrong{color:var(--bad)}
+.go{font:800 15px Manrope,Arial,sans-serif;padding:14px 22px;min-height:44px;background:var(--ink);color:var(--paper);border:0;cursor:pointer;display:none}
+.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px;padding:16px 20px;background:var(--beige)}
+.dots{display:flex;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.dot.done{background:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin-top:24px}
+button:focus-visible{outline:3px solid #2D6CDF;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Captura, croma y MetaHuman</h1>
+<p class="sub">Producción Audiovisual (213019) · Mira el video: se detendrá para hacerte preguntas antes de seguir.</p>
+
+<div class="tabs" id="tabs" role="tablist"></div>
+
+<div class="stage">
+  <div id="player"></div>
+  <div class="quiz" id="quiz" role="dialog" aria-modal="true" aria-labelledby="qtext">
+    <div class="card">
+      <small id="qnum"></small>
+      <h2 id="qtext"></h2>
+      <div id="ops"></div>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <button class="go" id="go">Seguir viendo</button>
+    </div>
+  </div>
+</div>
+
+<div class="bar">
+  <strong id="score">0 de 0 correctas</strong>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <span id="estado"></span>
+</div>
+
+<p class="note">Si el video no carga, abre esta página desde un enlace en línea (itch.io, GitHub Pages o el campus), no como archivo local.</p>
+</main>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  let player = null, cur = 0, timer = null, open = null;
+  const total = VIDEOS.reduce((n, v) => n + v.preguntas.length, 0);
+  const res = VIDEOS.map(v => v.preguntas.map(() => null)); // null | true | false
+
+  function drawTabs() {
+    $('tabs').innerHTML = VIDEOS.map((v, i) =>
+      `<button role="tab" aria-selected="${i === cur}" data-i="${i}">${v.titulo}</button>`).join('');
+  }
+  function drawStatus() {
+    const all = res.flat(), done = all.filter(x => x !== null).length, good = all.filter(x => x === true).length;
+    $('score').textContent = `${good} de ${total} correctas`;
+    $('dots').innerHTML = all.map(x => `<span class="dot${x !== null ? ' done' : ''}"></span>`).join('');
+    $('estado').textContent = done === total ? '¡Tutorial completo!' : `${done} de ${total} preguntas respondidas`;
+  }
+
+  function ask(j) {
+    open = j;
+    const p = VIDEOS[cur].preguntas[j];
+    $('qnum').textContent = `${VIDEOS[cur].titulo} · Pregunta ${j + 1} de ${VIDEOS[cur].preguntas.length}`;
+    $('qtext').textContent = p.q;
+    $('ops').innerHTML = p.op.map((o, k) => `<button class="op" data-k="${k}"></button>`).join('');
+    [...$('ops').children].forEach((b, k) => b.textContent = p.op[k]);
+    $('fb').textContent = ''; $('fb').className = 'fb';
+    $('go').style.display = 'none';
+    $('quiz').classList.add('on');
+    $('ops').firstChild.focus();
+  }
+
+  function answer(k) {
+    const p = VIDEOS[cur].preguntas[open];
+    const bs = [...$('ops').children];
+    if (bs.some(b => b.disabled)) return;
+    const good = k === p.ok;
+    if (res[cur][open] === null) res[cur][open] = good;
+    bs.forEach((b, i) => { b.disabled = true; if (i === p.ok) b.classList.add('good'); else if (i === k) b.classList.add('wrong'); });
+    $('fb').textContent = (good ? 'Correcto. ' : 'No exactamente. ') + p.exp;
+    $('fb').className = 'fb ' + (good ? 'good' : 'wrong');
+    $('go').style.display = 'inline-block';
+    $('go').focus();
+    drawStatus();
+  }
+
+  function resume() {
+    $('quiz').classList.remove('on');
+    open = null;
+    const next = pending();
+    if (next !== -1 && player && player.getPlayerState() === 0) ask(next);
+    else if (player) player.playVideo();
+  }
+
+  function pending(t = Infinity) {
+    return VIDEOS[cur].preguntas.findIndex((p, j) => res[cur][j] === null && p.t <= t);
+  }
+
+  function watch() {
+    clearInterval(timer);
+    timer = setInterval(() => {
+      if (!player || open !== null || typeof player.getCurrentTime !== 'function') return;
+      const j = pending(player.getCurrentTime());
+      if (j !== -1) { player.pauseVideo(); ask(j); }
+    }, 250);
+  }
+
+  function load(i) {
+    cur = i; drawTabs();
+    $('quiz').classList.remove('on'); open = null;
+    if (player) player.loadVideoById(VIDEOS[i].id);
+  }
+
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('player', {
+      videoId: VIDEOS[0].id,
+      playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+      events: {
+        onReady: watch,
+        onStateChange: e => { if (e.data === 0 && open === null) { const j = pending(); if (j !== -1) ask(j); } }
+      }
+    });
+  };
+
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) load(+b.dataset.i); });
+  $('ops').addEventListener('click', e => { const b = e.target.closest('.op'); if (b) answer(+b.dataset.k); });
+  $('go').addEventListener('click', resume);
+
+  drawTabs(); drawStatus();
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
